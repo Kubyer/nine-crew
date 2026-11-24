@@ -1,0 +1,15 @@
+# Build & runtime artifacts (NEVER ignore /.kiro/)
+bin/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sock
+web/node_modules/
+web/dist/
+sidecar/__pycache__/
+sidecar/.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
