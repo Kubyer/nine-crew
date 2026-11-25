@@ -67,6 +67,16 @@ func TestKernel9PAndScenarios(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	// Writing reset to /agents/kiro-worker-1/ctl must clear tripped forecast breaker
+	if _, _, err := cli.Write("/agents/kiro-worker-1/ctl", []byte("reset")); err != nil {
+		t.Fatalf("ctl reset failed: %v", err)
+	}
+	snapReset := k.Snapshot(ctx)
+	if snapReset.Forecast.CircuitBreakerTripped {
+		t.Fatalf("expected ctl reset to clear CircuitBreakerTripped, got %+v", snapReset.Forecast)
+	}
+
 	otelRaw, _, err := cli.Read("/otel/summary")
 	if err != nil || !strings.Contains(string(otelRaw), "deterministic_containment_pct") {
 		t.Fatalf("unexpected /otel/summary: %q err=%v", string(otelRaw), err)

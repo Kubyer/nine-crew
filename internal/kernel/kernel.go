@@ -1115,6 +1115,8 @@ func (k *Kernel) Write(p string, data []byte) (int, error) {
 				k.mu.Unlock()
 				return 0, ninep.ErrNotFound
 			}
+			var refreshSeries []float64
+			needForecastRefresh := false
 			switch cmd {
 			case "halt":
 				a.Status = "halted"
@@ -1126,6 +1128,12 @@ func (k *Kernel) Write(p string, data []byte) (int, error) {
 				a.Status = "idle"
 				a.Task = "Reset via 9P ctl"
 				a.ToolCallsPerMin = 0
+				a.Tokens = 92
+				a.Series = []float64{80, 90, 85, 95, 92}
+				if k.curFore.AgentID == a.ID || k.curFore.CircuitBreakerTripped {
+					needForecastRefresh = true
+					refreshSeries = append([]float64(nil), a.Series...)
+				}
 			case "ping":
 				// Heartbeat ping leaves operational status intact
 			default:
@@ -1135,6 +1143,10 @@ func (k *Kernel) Write(p string, data []byte) (int, error) {
 			a.LastCtl = cmd
 			a.UpdatedAt = now.Format(time.RFC3339)
 			k.mu.Unlock()
+
+			if needForecastRefresh {
+				k.RefreshForecast(context.Background(), parts[1], refreshSeries)
+			}
 
 			k.otel.RecordDecision("ctl-"+parts[1], parts[1], "CTL", cmd, true, 50.0, "9p-ctl", "ctl="+cmd)
 			k.otel.RecordSpan(context.Background(), "9p:ctl:"+cmd, parts[1], 50*time.Microsecond, 0, true, 0, 0, len(data), "ok")
@@ -1180,6 +1192,8 @@ func (k *Kernel) Write(p string, data []byte) (int, error) {
 				k.mu.Unlock()
 				return 0, fmt.Errorf("%w: %v", ninep.ErrInvalid, err)
 			}
+			var approveResetSeries []float64
+			needApproveForecastRefresh := false
 			if a, exists := k.agents[g.AgentID]; exists {
 				if g.Status == policy.StateHaltedSafe {
 					a.Status = "halted"
@@ -1187,11 +1201,21 @@ func (k *Kernel) Write(p string, data []byte) (int, error) {
 				} else if g.Status == policy.StateApprovedExecuted {
 					a.Status = "idle"
 					a.Task = "Approved action " + g.Action + " on " + g.ID
+					if g.PolicyRule == policy.RuleForecastCircuitBreach {
+						a.Series = []float64{80, 90, 85, 95, 92}
+						a.Tokens = 92
+						needApproveForecastRefresh = true
+						approveResetSeries = append([]float64(nil), a.Series...)
+					}
 				}
 				a.UpdatedAt = now.Format(time.RFC3339)
 			}
 			updatedGate := *g
 			k.mu.Unlock()
+
+			if needApproveForecastRefresh {
+				k.RefreshForecast(context.Background(), updatedGate.AgentID, approveResetSeries)
+			}
 
 			k.otel.RecordDecision(updatedGate.ID, updatedGate.AgentID, updatedGate.PolicyRule, updatedGate.Status, true, 80.0, updatedGate.Actor, updatedGate.Reason)
 			k.otel.RecordSpan(context.Background(), "9p:gate_decision:"+updatedGate.Decision, updatedGate.AgentID, 80*time.Microsecond, 0, true, 0, 0, len(data), "ok")
