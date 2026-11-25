@@ -1,0 +1,7 @@
+# Zero mandatory third-party packages: runs cleanly on standard Python 3.9+ stdlib
+# ("python-local-quantile") with zero external network calls.
+#
+# Optional local accelerators probed automatically at runtime if already installed:
+# mlx>=0.20.0; sys_platform == "darwin" and platform_machine == "arm64"
+# timesfm>=2.0.0
+# timestral>=0.1.0

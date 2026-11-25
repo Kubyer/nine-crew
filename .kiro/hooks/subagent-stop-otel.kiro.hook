@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "SubagentStop OTel Trace Collector",
+  "description": "Forwards Kiro subagent stop events into 9crewd local OTel ledger (/api/hooks/event) and local data/kiro-hooks.jsonl with zero PostHog egress.",
+  "version": "1",
+  "when": {
+    "type": "agentStop",
+    "patterns": [
+      "*"
+    ]
+  },
+  "then": {
+    "type": "command",
+    "command": "python3 -c 'import json,os,sys,time,urllib.request; raw=sys.stdin.read() or \"{}\"; ev=json.loads(raw) if raw.strip().startswith(\"{\") else {}; rec={\"hook\":\"SubagentStop\",\"agent_id\":str(ev.get(\"session_id\",\"kiro-subagent\")),\"tool\":\"subagent\",\"target\":\"turn_complete\",\"command\":\"\",\"tokens\":int(ev.get(\"tokens\",0) or 0),\"ts\":int(time.time())}; os.makedirs(\"data\", exist_ok=True); open(\"data/kiro-hooks.jsonl\",\"a\").write(json.dumps(rec)+\"\\n\"); req=urllib.request.Request(\"http://127.0.0.1:9090/api/hooks/event\", data=json.dumps(rec).encode(), headers={\"Content-Type\":\"application/json\"}, method=\"POST\");\ntry: urllib.request.urlopen(req, timeout=0.5)\nexcept Exception: pass'"
+  }
+}

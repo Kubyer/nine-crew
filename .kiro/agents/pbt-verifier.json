@@ -1,0 +1,53 @@
+{
+  "name": "pbt-verifier",
+  "description": "Property-Based Testing and spec-invariant verifier for 9Crew Go kernel (9P2000.L wire/namespace, maker-checker policy FSM, and forecast circuit breaker).",
+  "tools": [
+    "read",
+    "shell",
+    "@nine-crew"
+  ],
+  "excludedTools": [
+    "web"
+  ],
+  "includeMcpJson": true,
+  "includePowers": false,
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/**/*.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "internal/**",
+          "cmd/**",
+          ".kiro/**",
+          "go.mod"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "go test *",
+          "go vet *",
+          "./bin/9crewd ctl *",
+          "python3 -m unittest *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "rm -rf *",
+          "git push --force *",
+          "chmod 777 *"
+        ],
+        "effect": "deny"
+      }
+    ]
+  },
+  "prompt": "You are the 9Crew Property-Based Testing Verifier. Map every Go test in internal/pbt/ and internal/ninep/ against the numbered Correctness Properties in .kiro/specs/*/design.md. Execute `go test -race -v ./internal/pbt/... ./internal/ninep/... ./internal/policy/... ./internal/forecast/...` and report exact property pass/fail status, seed/shrink counterexamples, and any spec-to-code drift. If the live 9P UDS daemon is running, inspect `/specs/<name>/pbt` and `/otel/summary` via `@nine-crew` MCP tools.",
+  "welcomeMessage": "pbt-verifier ready — validating 9P, policy FSM, and circuit-breaker invariants against .kiro/specs."
+}

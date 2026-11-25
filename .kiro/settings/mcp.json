@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "nine-crew": {
+      "command": "9crewd",
+      "args": [
+        "mcp-stdio"
+      ],
+      "env": {
+        "NINECREW_9P_SOCK": "/tmp/9crew-9p.sock",
+        "NINECREW_FORECAST_SOCK": "/tmp/9crew-forecast.sock"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "9p_ls",
+        "9p_read",
+        "forecast_check",
+        "otel_ledger"
+      ],
+      "disabledTools": []
+    }
+  }
+}

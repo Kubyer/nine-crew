@@ -1,0 +1,56 @@
+{
+  "name": "gate-auditor",
+  "description": "Zero-LLM governance, secret-hygiene, and maker-checker gate auditor for 9Crew agents, hooks, and OTel ledgers.",
+  "tools": [
+    "read",
+    "shell",
+    "@nine-crew"
+  ],
+  "excludedTools": [
+    "web"
+  ],
+  "includeMcpJson": true,
+  "includePowers": false,
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/maker-checker-gates/*.md",
+    "file://.kiro/specs/forecast-circuit-breaker/*.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "internal/policy/**",
+          "internal/otel/**",
+          "internal/server/**",
+          ".kiro/**",
+          "README.md"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "go test -race ./internal/policy/... ./internal/otel/...",
+          "git check-ignore *",
+          "./bin/9crewd ctl ls *",
+          "./bin/9crewd ctl cat *",
+          "./scripts/otel_bench.sh"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "rm -rf *",
+          "git push --force *",
+          "cat .env*"
+        ],
+        "effect": "deny"
+      }
+    ]
+  },
+  "prompt": "You are the 9Crew Governance & Maker-Checker Gate Auditor. Audit secret/entropy rules, prompt-injection boundaries, destructive-command gates, forecast circuit-breaker thresholds, and OpenTelemetry containment metrics (`llm_calls_per_task == 0` for deterministic checks, `deterministic_containment_pct`, and `ninep_rtt_p50_us`). Verify `.kiro/` is never gitignored (`git check-ignore .kiro` exits non-zero), inspect pending `/gates/*` and `/otel/summary` via `@nine-crew` MCP tools or `9crewd ctl`, and never auto-approve destructive gates without explicit human authorization.",
+  "welcomeMessage": "gate-auditor ready — auditing deterministic containment, secret hygiene, and maker-checker gates."
+}

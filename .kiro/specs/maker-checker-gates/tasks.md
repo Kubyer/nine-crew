@@ -1,0 +1,22 @@
+# Implementation Plan — `maker-checker-gates`
+
+- [ ] 1. Implement zero-LLM secret/entropy, prompt-injection, and destructive-command guards (`internal/policy`)
+  - Detect `.env`, `AKIA...`, `ghp_`, `gho_`, `-----BEGIN` private keys, Shannon entropy secrets, shell/prompt injection, `git push --force`, `rm -rf`, `.kiro` tampering, `chmod 777`, and `DROP TABLE`.
+  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+- [ ]* 1.1 Write PBT property test for secret, injection, and destructive-command completeness (**Property 1**)
+  - Fuzz surrounding commands, whitespace, quoting, and flags in `internal/pbt/` confirming zero `ALLOW` escapes and zero LLM calls.
+  - _Validates: Requirements 1.1, 1.2, 1.3_
+- [ ] 2. Implement maker-checker gate FSM (`PENDING_HUMAN -> APPROVED_EXECUTED | HALTED_SAFE`) and `9P`/HTTP wiring
+  - Synchronize `/gates/<id>/{proposal,decision}`, `/agents/<id>/{status,ctl}`, `POST /api/gates/:id/decision`, and `/ws` delta broadcasts.
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+- [ ]* 2.1 Write PBT property test for terminal gate irreversibility & idempotent duplicate rejection (**Property 2**)
+  - Assert arbitrary post-decision sequences never flip an `APPROVED_EXECUTED` or `HALTED_SAFE` gate.
+  - _Validates: Requirements 2.2, 2.3, 2.4_
+- [ ] 3. Implement local OTel + SQLite trace ledger (`internal/otel`, `data/9crew.db`)
+  - Record spans, `9P` RTT microseconds, and exact containment percentages with zero PostHog network egress.
+  - _Requirements: 3.1, 3.2_
+- [ ]* 3.1 Write PBT property test for containment ratio & OTel counter invariants (**Property 3**)
+  - Verify `0 <= deterministic_containment_pct <= 100` and `llm_calls_per_task == 0` under deterministic workloads.
+  - _Validates: Requirements 1.4, 3.1_
+- [ ] 4. Checkpoint — Verify live `destructive_push` scenario through Paper/Ink HUD and Kiro PreToolUse hook
+  - Confirm `BLOCKED` badge turns active crimson `#B91C1C` (`<= 2.0%` chromatic pixels) and `Approve Action` / `Halt Agent` resolve in `<= 50 ms`.

@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Post-Save Go PBT Verifier",
+  "description": "Runs 9Crew Go Property-Based Tests on Go source saves and posts PostFileSave telemetry to 9crewd if running.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.go"
+    ]
+  },
+  "then": {
+    "type": "command",
+    "command": "go test -count=1 ./internal/pbt/... ./internal/ninep/... ./internal/policy/... ./internal/forecast/... && (curl -sf -m 1 -X POST http://127.0.0.1:9090/api/hooks/event -H 'Content-Type: application/json' -d '{\"hook\":\"PostFileSave\",\"agent_id\":\"kiro-ide\",\"tool\":\"fs_write\",\"target\":\"*.go\"}' >/dev/null 2>&1 || true)"
+  }
+}

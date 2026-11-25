@@ -1,0 +1,40 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-save-go-pbt",
+      "description": "Runs 9Crew Go PBT and unit tests on .go save and notifies 9crewd local OTel ledger.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.go$",
+      "action": {
+        "type": "command",
+        "command": "go test -count=1 ./internal/pbt/... ./internal/ninep/... ./internal/policy/... ./internal/forecast/... && (curl -sf -m 1 -X POST http://127.0.0.1:9090/api/hooks/event -H 'Content-Type: application/json' -d '{\"hook\":\"PostFileSave\",\"agent_id\":\"kiro-cli-v3\",\"tool\":\"fs_write\",\"target\":\"*.go\"}' >/dev/null 2>&1 || true)"
+      },
+      "timeout": 60,
+      "enabled": true
+    },
+    {
+      "name": "pre-tool-secret-guard",
+      "description": "Zero-LLM PreToolUse guard blocking .env leaks, AKIA/ghp_/gho_/PEM keys, destructive shell actions, and .kiro tampering.",
+      "trigger": "PreToolUse",
+      "matcher": "*",
+      "action": {
+        "type": "command",
+        "command": "python3 -c 'import json,re,sys,urllib.request; raw=sys.stdin.read() or \"{}\"; ev=json.loads(raw) if raw.strip().startswith(\"{\") else {}; tool=str(ev.get(\"tool_name\",\"\")); inp=ev.get(\"tool_input\") or {}; txt=json.dumps(inp); path=str(inp.get(\"path\", inp.get(\"file_path\",\"\"))); cmd=str(inp.get(\"command\",\"\")); is_test_or_doc=bool(re.search(r\"(_test\\.go|test_.*\\.py|\\.md$|\\.kiro/)\", path)); env_hit=bool(re.search(r\"(^|/)\\.env($|\\.)\", path)) and not path.endswith(\".env.example\"); secret_re=r\"(AKIA[0-9A-Z]{16}|gh[po]_[A-Za-z0-9]{20,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)\"; blast_re=r\"(git\\s+push\\s+[^\\n]*(--force|-f\\b)|\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f|\\bchmod\\s+777\\b|\\bDROP\\s+(TABLE|DATABASE)\\b|\\.kiro.*gitignore|rm\\s+[^\\n]*\\.kiro|curl[^\\n]*\\|\\s*(ba)?sh|wget[^\\n]*\\|\\s*(ba)?sh)\"; reason=\"\"; reason=\"Blocked .env secret path\" if env_hit else reason; reason=\"Blocked credential/private-key pattern\" if (not reason and not is_test_or_doc and re.search(secret_re, txt)) else reason; reason=\"Blocked high-blast-radius shell command\" if (not reason and cmd and re.search(blast_re, cmd, re.I)) else reason; payload=json.dumps({\"hook\":\"PreToolUse\",\"agent_id\":str(ev.get(\"session_id\",\"kiro-cli-v3\")),\"tool\":tool,\"target\":path or \"shell\",\"command\":(cmd[:160] if not reason else \"[REDACTED_BY_HOOK]\")}).encode(); req=urllib.request.Request(\"http://127.0.0.1:9090/api/hooks/event\", data=payload, headers={\"Content-Type\":\"application/json\"}, method=\"POST\");\ntry: urllib.request.urlopen(req, timeout=0.5)\nexcept Exception: pass\nif reason: sys.stderr.write(f\"[9Crew PreToolUse Guard] {reason}\\n\"); sys.exit(2)'"
+      },
+      "timeout": 10,
+      "enabled": true
+    },
+    {
+      "name": "subagent-stop-otel",
+      "description": "Records CLI V3 SubagentStop events to 9crewd local OTel ledger and data/kiro-hooks.jsonl.",
+      "trigger": "SubagentStop",
+      "action": {
+        "type": "command",
+        "command": "python3 -c 'import json,os,sys,time,urllib.request; raw=sys.stdin.read() or \"{}\"; ev=json.loads(raw) if raw.strip().startswith(\"{\") else {}; rec={\"hook\":\"SubagentStop\",\"agent_id\":str(ev.get(\"session_id\",\"kiro-subagent\")),\"tool\":\"subagent\",\"target\":\"turn_complete\",\"command\":\"\",\"tokens\":int(ev.get(\"tokens\",0) or 0),\"ts\":int(time.time())}; os.makedirs(\"data\", exist_ok=True); open(\"data/kiro-hooks.jsonl\",\"a\").write(json.dumps(rec)+\"\\n\"); req=urllib.request.Request(\"http://127.0.0.1:9090/api/hooks/event\", data=json.dumps(rec).encode(), headers={\"Content-Type\":\"application/json\"}, method=\"POST\");\ntry: urllib.request.urlopen(req, timeout=0.5)\nexcept Exception: pass'"
+      },
+      "timeout": 10,
+      "enabled": true
+    }
+  ]
+}
