@@ -214,7 +214,7 @@ class ForecasterEngine:
                 )
 
         if mode in ("auto", "mlx", "mlx-local"):
-            if importlib.util.find_spec("mlx.core") is not None:
+            if importlib.util.find_spec("mlx") is not None and importlib.util.find_spec("mlx.core") is not None:
                 try:
                     import mlx.core as mx  # type: ignore[import-not-found]
 

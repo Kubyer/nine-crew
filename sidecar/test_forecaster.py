@@ -93,7 +93,10 @@ class TestForecasterEngines(unittest.TestCase):
         info2 = forecaster.probe_engine(preferred="timestral-209m")
         self.assertEqual(info2.name, "python-local-quantile")
 
-    @unittest.skipUnless(importlib.util.find_spec("mlx.core") is not None, "mlx not installed")
+    @unittest.skipUnless(
+        importlib.util.find_spec("mlx") is not None and importlib.util.find_spec("mlx.core") is not None,
+        "mlx not installed",
+    )
     def test_mlx_local_matches_stdlib_contract(self) -> None:
         mlx_engine = forecaster.ForecasterEngine(preferred="mlx-local")
         stdlib_engine = forecaster.ForecasterEngine(preferred="python-local-quantile")
