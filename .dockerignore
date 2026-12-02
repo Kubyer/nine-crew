@@ -1,0 +1,13 @@
+.git
+.DS_Store
+bin/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sock
+web/node_modules/
+sidecar/__pycache__/
+sidecar/.venv/
+.env
+.env.*

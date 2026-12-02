@@ -71,7 +71,7 @@ func defaultAddr() string {
 		return v
 	}
 	if p := strings.TrimSpace(os.Getenv("PORT")); p != "" {
-		return "127.0.0.1:" + p
+		return ":" + p
 	}
 	return "127.0.0.1:9090"
 }
