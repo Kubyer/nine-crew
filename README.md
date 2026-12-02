@@ -1,7 +1,8 @@
 # `9Crew` — Plan 9 `9P2000.L` Synthetic Control Plane & Maker-Checker Safety OS for Kiro
 
 > **Kiroween 2026 Category:** `Resurrection` (Bell Labs Plan 9 `9P2000.L` + Rob Pike's `acme`)  
-> **Companion Kiro Crew App Repo:** [`Kubyer/nine-crew-app`](https://github.com/Kubyer/nine-crew-app) (`kiro-crew-app/`, targeting **Best Kiro Crew App**)  
+> **Live Demo:** [`https://nine-crew-834287843746.europe-west1.run.app`](https://nine-crew-834287843746.europe-west1.run.app)  
+> **Companion Kiro Crew App Repo:** [`Kubyer/nine-crew-kiro-app`](https://github.com/Kubyer/nine-crew-kiro-app) (`kiro-crew-app/`, targeting **Best Kiro Crew App**)  
 > **License:** MIT ([`LICENSE`](LICENSE))
 
 ---
@@ -111,7 +112,7 @@ python3 -m unittest discover -s sidecar -p "test_*.py"
 ```
 
 ### 5. Companion Kiro Crew App (`kiro-crew-app/`)
-For the **Best Kiro Crew App** companion submission (`Kubyer/nine-crew-app`), see [`../kiro-crew-app/README.md`](../kiro-crew-app/README.md), which ships the official `app.json` manifest, `nine-crew-guardian` agent, `nine-crew-9p` skill, and `/apps/nine-crew` UI page compiled to `ui/dist/index.mjs`.
+For the **Best Kiro Crew App** companion submission (`Kubyer/nine-crew-kiro-app`), see [`https://github.com/Kubyer/nine-crew-kiro-app`](https://github.com/Kubyer/nine-crew-kiro-app), which ships the official `app.json` manifest, `nine-crew-guardian` agent, `nine-crew-9p` skill, and `/apps/nine-crew` UI page compiled to `ui/dist/index.mjs`.
 
 ---
 
